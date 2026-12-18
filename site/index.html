@@ -1,0 +1,630 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>jooq-postgis — 轻量、生产级的 jOOQ PostGIS 空间类型绑定</title>
+  <meta name="description" content="轻量、生产级的 PostgreSQL / PostGIS 空间类型 jOOQ Binding，零 GeoTools 依赖，直接映射 JTS Geometry，完整支持 2D/3D/3DM/4D 与 geometry/geography 独立语义。" />
+  <meta property="og:title" content="jooq-postgis — Lightweight jOOQ PostGIS Spatial Bindings" />
+  <meta property="og:description" content="Production-grade jOOQ bindings for PostgreSQL/PostGIS mapping directly to JTS Geometry. Pure JTS, zero GeoTools, full 2D–4D coordinate support." />
+  <meta property="og:type" content="website" />
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Header -->
+  <header class="site-header">
+    <div class="container nav-inner">
+      <a href="#" class="brand" aria-label="jooq-postgis">
+        <img src="favicon.svg" alt="" class="brand-icon" width="30" height="30" />
+        <span>jooq-postgis</span>
+        <span class="brand-version">v1.0.11</span>
+      </a>
+
+      <nav class="nav-links" id="navLinks" aria-label="Primary Navigation">
+        <a href="#features" data-i18n="nav.features">核心特性</a>
+        <a href="#quickstart" data-i18n="nav.quickstart">快速开始</a>
+        <a href="#compatibility" data-i18n="nav.compatibility">兼容性</a>
+        <a href="#semantics" data-i18n="nav.semantics">边界语义</a>
+      </nav>
+
+      <div class="nav-actions">
+        <div class="lang-toggle" role="group" aria-label="Language switch">
+          <button type="button" class="lang-btn active" data-lang="zh">中文</button>
+          <button type="button" class="lang-btn" data-lang="en">EN</button>
+        </div>
+        <a
+          class="nav-github"
+          href="https://github.com/upowerman/jooq-postgis"
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="GitHub Repository"
+        >
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M12 0.5C5.65 0.5 0.5 5.65 0.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56 0-.28-.01-1.02-.02-2-3.2.69-3.87-1.54-3.87-1.54-.52-1.33-1.28-1.68-1.28-1.68-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.18 1.76 1.18 1.02 1.76 2.69 1.25 3.34.96.1-.74.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.68 0-1.25.45-2.28 1.18-3.08-.12-.29-.51-1.46.11-3.04 0 0 .97-.31 3.17 1.18a11.03 11.03 0 0 1 5.77 0c2.2-1.49 3.16-1.18 3.16-1.18.63 1.58.23 2.75.12 3.04.74.8 1.18 1.83 1.18 3.08 0 4.41-2.69 5.39-5.26 5.67.41.36.78 1.06.78 2.13 0 1.54-.01 2.78-.01 3.16 0 .31.21.67.8.56A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35 0.5 12 0.5Z"/>
+          </svg>
+          <span>GitHub</span>
+        </a>
+        <button type="button" class="menu-btn" id="menuBtn" aria-label="Toggle Menu" aria-expanded="false">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <line x1="4" y1="7" x2="20" y2="7" />
+            <line x1="4" y1="12" x2="20" y2="12" />
+            <line x1="4" y1="17" x2="20" y2="17" />
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- Hero -->
+    <section class="hero">
+      <div class="hero-backdrop" aria-hidden="true">
+        <div class="hero-glow"></div>
+        <!-- Subtle Topographic Contour Lines -->
+        <svg viewBox="0 0 1440 640" fill="none" preserveAspectRatio="xMidYMid slice">
+          <g stroke="#1F6B52" stroke-opacity="0.075" stroke-width="1.2">
+            <path d="M-80 480C120 420 260 520 460 440C660 360 760 220 980 200C1200 180 1320 260 1520 190" />
+            <path d="M-60 540C160 480 310 570 520 485C730 400 830 270 1050 250C1270 230 1370 300 1540 245" />
+            <path d="M-90 410C110 350 250 450 430 370C610 290 710 155 930 135C1150 115 1270 195 1510 120" />
+            <path d="M120 660C320 580 490 540 690 460C890 380 1040 350 1260 370C1380 380 1460 360 1540 340" />
+            <path d="M880 -40C940 70 1060 110 1210 95C1360 80 1420 20 1510 -20" />
+          </g>
+          <g stroke="#B66A36" stroke-opacity="0.065" stroke-width="1">
+            <path d="M-40 220C140 160 280 230 430 150C580 70 670 -20 820 -40" />
+            <path d="M620 660C790 580 960 500 1160 490C1340 480 1420 510 1520 480" />
+          </g>
+        </svg>
+      </div>
+
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <div class="hero-eyebrow">
+            <span class="hero-dot"></span>
+            <span data-i18n="hero.eyebrow">Maven Central · Apache 2.0 · 纯粹 JTS 零 GeoTools</span>
+          </div>
+          <h1 class="hero-title" data-i18n-html="hero.title">
+            让 jOOQ 与 PostGIS<br /><span class="hero-title-accent">自然、精准地对话</span>
+          </h1>
+          <p class="hero-subtitle" data-i18n="hero.subtitle">
+            轻量级、生产级的 PostgreSQL / PostGIS 空间类型 jOOQ Binding，直接映射为 JTS Geometry。独立区分平面 geometry 与球面 geography 语义，无损承载 2D / 3D / 3DM / 4D 全维度坐标。
+          </p>
+
+          <div class="hero-actions">
+            <a href="#quickstart" class="btn btn-primary" data-i18n="hero.ctaPrimary">快速开始</a>
+            <a
+              href="https://central.sonatype.com/artifact/top.yunitytech.maven/jooq-postgis"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="btn btn-secondary"
+              data-i18n="hero.ctaSecondary"
+            >
+              Maven Central
+            </a>
+          </div>
+
+          <div class="coord-pill" aria-label="Maven coordinates">
+            <span class="coord-pill-text">
+              <strong>top.yunitytech.maven</strong>:jooq-postgis:<strong>1.0.11</strong>
+            </span>
+            <button
+              type="button"
+              class="icon-copy-btn"
+              data-copy-target="maven-snippet-inline"
+              data-i18n="common.copyXml"
+            >
+              复制 XML
+            </button>
+          </div>
+        </div>
+
+        <!-- Hero Right: Spatial Pipeline + Live Code Preview -->
+        <div class="hero-visual">
+          <div class="pipeline-bar">
+            <div class="pipeline-node">
+              <span class="pipeline-label">Java / JTS</span>
+              <span class="pipeline-value">Geometry</span>
+            </div>
+            <div class="pipeline-arrow" aria-hidden="true">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M5 12h14M13 6l6 6-6 6" />
+              </svg>
+            </div>
+            <div class="pipeline-node highlight">
+              <span class="pipeline-label">jooq-postgis</span>
+              <span class="pipeline-value">PGobject</span>
+            </div>
+            <div class="pipeline-arrow" aria-hidden="true">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M5 12h14M13 6l6 6-6 6" />
+              </svg>
+            </div>
+            <div class="pipeline-node">
+              <span class="pipeline-label">PostGIS</span>
+              <span class="pipeline-value">?::geometry</span>
+            </div>
+          </div>
+
+          <div class="hero-code-wrap">
+            <div class="hero-code-meta">
+              <span>SpatialRecordRepository.java</span>
+              <div class="dim-badges">
+                <span class="dim-badge">XYZM</span>
+                <span class="dim-badge warm">SRID 4326</span>
+              </div>
+            </div>
+            <pre><code><span class="tok-cm">// 4D 卫星轨迹观测点（经度、纬度、高程 Z、时间戳 M）</span>
+<span class="tok-type">Point</span> obs = gf.createPoint(
+    <span class="tok-kw">new</span> <span class="tok-type">CoordinateXYZM</span>(<span class="tok-num">116.4</span>, <span class="tok-num">39.9</span>, <span class="tok-num">500000.0</span>, <span class="tok-num">1695888000.0</span>)
+);
+obs.setSRID(<span class="tok-num">4326</span>);
+
+dsl.insertInto(SPATIAL_RECORD)
+   .set(SPATIAL_RECORD.ID, <span class="tok-num">2L</span>)
+   .set(SPATIAL_RECORD.GEOM, obs)
+   .execute();
+
+<span class="tok-cm">// 自动无损反序列化回 JTS Geometry，完整保留 Z / M / SRID</span>
+<span class="tok-type">Geometry</span> saved = dsl.select(SPATIAL_RECORD.GEOM)
+    .from(SPATIAL_RECORD)
+    .where(SPATIAL_RECORD.ID.eq(<span class="tok-num">2L</span>))
+    .fetchOne(SPATIAL_RECORD.GEOM);</code></pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Metrics Strip -->
+    <section class="metrics-strip" aria-label="Key Highlights">
+      <div class="container">
+        <div class="metrics-grid">
+          <div class="metric-item">
+            <div class="metric-value">0 GeoTools</div>
+            <div class="metric-label" data-i18n="metrics.m1">仅依赖轻量 jts-core，无 OSGeo 仓库与臃肿传递依赖</div>
+          </div>
+          <div class="metric-item">
+            <div class="metric-value">2D · 3D · 3DM · 4D</div>
+            <div class="metric-label" data-i18n="metrics.m2">全维度 EWKB Hex 序列化，完整保留 Z 高程与 M 测量值</div>
+          </div>
+          <div class="metric-item">
+            <div class="metric-value">geometry &amp; geography</div>
+            <div class="metric-label" data-i18n="metrics.m3">双独立 Binding，原生支持球面 ST_Distance 与 ST_DWithin</div>
+          </div>
+          <div class="metric-item">
+            <div class="metric-value">Java 8 – 21+</div>
+            <div class="metric-label" data-i18n="metrics.m4">Java 8 字节码构建，兼容 jOOQ 3.14 – 3.20+ 与虚拟线程</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Features Section -->
+    <section id="features" class="section">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-kicker" data-i18n="features.kicker">Core Architecture</span>
+          <h2 class="section-title" data-i18n="features.title">克制而扎实的空间数据绑定层</h2>
+          <p class="section-desc" data-i18n="features.desc">
+            专为使用 jooq-codegen-maven 生成强类型记录的工程团队打造，剔除一切不必要的抽象与重型依赖，只把编解码与类型传输做到严谨可靠。
+          </p>
+        </div>
+
+        <div class="features-grid">
+          <article class="feature-card">
+            <div class="feature-icon">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polygon points="12 2 2 7 12 12 22 7 12 2" />
+                <polyline points="2 17 12 22 22 17" />
+                <polyline points="2 12 12 17 22 12" />
+              </svg>
+            </div>
+            <h3 data-i18n="features.f1.title">纯粹 JTS，零 GeoTools 负担</h3>
+            <p data-i18n="features.f1.desc">
+              彻底告别 gt-main 与非标准的 OSGeo 仓库。仅直接引入 jts-core，启动迅速、包体小巧，100% 符合 Maven Central 规范。
+            </p>
+          </article>
+
+          <article class="feature-card">
+            <div class="feature-icon warm">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="10" />
+                <line x1="2" y1="12" x2="22" y2="12" />
+                <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" />
+              </svg>
+            </div>
+            <h3 data-i18n="features.f2.title">geometry / geography 语义隔离</h3>
+            <p data-i18n-html="features.f2.desc">
+              <code>PostgisGeometryBinding</code> 渲染 <code>?::geometry</code>，<code>PostgisGeographyBinding</code> 渲染 <code>?::geography</code>，避免平面与球面混淆，无需手写 SQL 强转。
+            </p>
+          </article>
+
+          <article class="feature-card">
+            <div class="feature-icon">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z" />
+                <polyline points="3.27 6.96 12 12.01 20.73 6.96" />
+                <line x1="12" y1="22.08" x2="12" y2="12" />
+              </svg>
+            </div>
+            <h3 data-i18n="features.f3.title">2D / 3D / 3DM / 4D 全维度支持</h3>
+            <p data-i18n="features.f3.desc">
+              从常规平面 XY 到高程 XYZ、轨迹时间戳 XYM 与卫星 4D 足迹 XYZM，统一通过大端 EWKB Hex 无损往返，并保留 SRID。
+            </p>
+          </article>
+
+          <article class="feature-card">
+            <div class="feature-icon">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                <polyline points="9 12 11 14 15 10" />
+              </svg>
+            </div>
+            <h3 data-i18n="features.f4.title">原生 JDBC PGobject 安全绑定</h3>
+            <p data-i18n="features.f4.desc">
+              显式通过 PGobject 声明空间类型而非 setString()，彻底消除 pgjdbc 驱动的类型推断歧义；兼容 EWKB Hex、EWKT、标准 WKT 与 byte[]。
+            </p>
+          </article>
+
+          <article class="feature-card">
+            <div class="feature-icon warm">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="16 18 22 12 16 6" />
+                <polyline points="8 6 2 12 8 18" />
+              </svg>
+            </div>
+            <h3 data-i18n="features.f5.title">PreparedStatement 与批处理友好</h3>
+            <p data-i18n-html="features.f5.desc">
+              严谨处理 <code>NULL</code> 值（使用 <code>Types.OTHER</code> 与对应空间类型名）以及内联 SQL 字面量渲染（<code>ParamType.INLINED</code>），批量写入稳定可靠。
+            </p>
+          </article>
+
+          <article class="feature-card">
+            <div class="feature-icon">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="3" width="18" height="18" rx="2" ry="2" />
+                <line x1="9" y1="3" x2="9" y2="21" />
+              </svg>
+            </div>
+            <h3 data-i18n="features.f6.title">独立 PostgisCodec 编解码器</h3>
+            <p data-i18n-html="features.f6.desc">
+              即便在 jOOQ 之外的原生 JDBC、REST 接口或消息队列消费中，也可直接调用 <code>PostgisCodec</code> 完成高质量空间对象编解码。
+            </p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Quick Start Section -->
+    <section id="quickstart" class="section section-alt">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-kicker" data-i18n="quickstart.kicker">Quick Start</span>
+          <h2 class="section-title" data-i18n="quickstart.title">几分钟完成接入</h2>
+          <p class="section-desc" data-i18n="quickstart.desc">
+            添加 Maven 依赖并配置 jOOQ 代码生成器的 forcedTypes，生成的表记录即可自动拥有强类型的 JTS Geometry 字段。
+          </p>
+        </div>
+
+        <div class="quickstart-shell">
+          <div class="tabs-bar" role="tablist" aria-label="Usage Examples">
+            <button type="button" class="tab-btn active" role="tab" aria-selected="true" data-tab="maven" data-i18n="tabs.maven">1. Maven 依赖</button>
+            <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="codegen" data-i18n="tabs.codegen">2. Codegen 配置</button>
+            <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="crud" data-i18n="tabs.crud">3. 读写 2D / 4D</button>
+            <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="geog" data-i18n="tabs.geog">4. 球面距离查询</button>
+            <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="codec" data-i18n="tabs.codec">5. 独立 Codec</button>
+          </div>
+
+          <!-- Tab 1: Maven -->
+          <div class="tab-panel active" data-panel="maven">
+            <p class="tab-intro" data-i18n-html="panels.maven.intro">
+              在 <code>pom.xml</code> 中引入依赖。<code>org.jooq:jooq</code> 与 <code>org.postgresql:postgresql</code> 为 <code>provided</code> 作用域，由您的应用掌控版本；<code>jts-core</code> 会自动作为运行时依赖引入。
+            </p>
+            <div class="code-block">
+              <div class="code-block-header">
+                <span class="code-filename">pom.xml</span>
+                <button type="button" class="code-copy-btn" data-copy-target="code-maven" data-i18n="common.copy">复制</button>
+              </div>
+              <pre><code id="code-maven"><span class="tok-tag">&lt;dependency&gt;</span>
+    <span class="tok-tag">&lt;groupId&gt;</span>top.yunitytech.maven<span class="tok-tag">&lt;/groupId&gt;</span>
+    <span class="tok-tag">&lt;artifactId&gt;</span>jooq-postgis<span class="tok-tag">&lt;/artifactId&gt;</span>
+    <span class="tok-tag">&lt;version&gt;</span>1.0.11<span class="tok-tag">&lt;/version&gt;</span>
+<span class="tok-tag">&lt;/dependency&gt;</span></code></pre>
+            </div>
+          </div>
+
+          <!-- Tab 2: Codegen -->
+          <div class="tab-panel" data-panel="codegen">
+            <p class="tab-intro" data-i18n-html="panels.codegen.intro">
+              在 <code>jooq-codegen-maven</code> 插件依赖中加入本库，并为 <code>geometry</code> 与 <code>geography</code> 分别声明 <code>&lt;forcedType&gt;</code>：
+            </p>
+            <div class="code-block">
+              <div class="code-block-header">
+                <span class="code-filename">pom.xml (jooq-codegen-maven)</span>
+                <button type="button" class="code-copy-btn" data-copy-target="code-codegen" data-i18n="common.copy">复制</button>
+              </div>
+              <pre><code id="code-codegen"><span class="tok-tag">&lt;forcedTypes&gt;</span>
+    <span class="tok-cm">&lt;!-- Planar Cartesian geometry columns --&gt;</span>
+    <span class="tok-tag">&lt;forcedType&gt;</span>
+        <span class="tok-tag">&lt;userType&gt;</span>org.locationtech.jts.geom.Geometry<span class="tok-tag">&lt;/userType&gt;</span>
+        <span class="tok-tag">&lt;binding&gt;</span>top.yunitytech.maven.jooq.binding.PostgisGeometryBinding<span class="tok-tag">&lt;/binding&gt;</span>
+        <span class="tok-tag">&lt;includeTypes&gt;</span>(?i:geometry)<span class="tok-tag">&lt;/includeTypes&gt;</span>
+        <span class="tok-cm">&lt;!-- jOOQ 3.15+ required; omit on jOOQ 3.14 --&gt;</span>
+        <span class="tok-tag">&lt;genericBinding&gt;</span>true<span class="tok-tag">&lt;/genericBinding&gt;</span>
+    <span class="tok-tag">&lt;/forcedType&gt;</span>
+
+    <span class="tok-cm">&lt;!-- Geodetic spherical geography columns --&gt;</span>
+    <span class="tok-tag">&lt;forcedType&gt;</span>
+        <span class="tok-tag">&lt;userType&gt;</span>org.locationtech.jts.geom.Geometry<span class="tok-tag">&lt;/userType&gt;</span>
+        <span class="tok-tag">&lt;binding&gt;</span>top.yunitytech.maven.jooq.binding.PostgisGeographyBinding<span class="tok-tag">&lt;/binding&gt;</span>
+        <span class="tok-tag">&lt;includeTypes&gt;</span>(?i:geography)<span class="tok-tag">&lt;/includeTypes&gt;</span>
+        <span class="tok-tag">&lt;genericBinding&gt;</span>true<span class="tok-tag">&lt;/genericBinding&gt;</span>
+    <span class="tok-tag">&lt;/forcedType&gt;</span>
+<span class="tok-tag">&lt;/forcedTypes&gt;</span></code></pre>
+            </div>
+            <div class="callout" data-i18n-html="panels.codegen.note">
+              <strong>jOOQ 3.15+ 提示：</strong>jOOQ 3.15 起内置空间类型解析，请为两个 <code>&lt;forcedType&gt;</code> 都保留 <code>&lt;genericBinding&gt;true&lt;/genericBinding&gt;</code>；若使用 jOOQ 3.14，则必须省略该标签。
+            </div>
+          </div>
+
+          <!-- Tab 3: Read & Write -->
+          <div class="tab-panel" data-panel="crud">
+            <p class="tab-intro" data-i18n="panels.crud.intro">
+              代码生成后，实体表记录中的空间列将直接呈现为 JTS Geometry 类型，开箱即用地读写 2D 与 4D 坐标：
+            </p>
+            <div class="code-block">
+              <div class="code-block-header">
+                <span class="code-filename">SpatialCrudExample.java</span>
+                <button type="button" class="code-copy-btn" data-copy-target="code-crud" data-i18n="common.copy">复制</button>
+              </div>
+              <pre><code id="code-crud"><span class="tok-type">GeometryFactory</span> gf = <span class="tok-kw">new</span> <span class="tok-type">GeometryFactory</span>();
+
+<span class="tok-cm">// 1. 写入 2D 几何对象（附带 SRID）</span>
+<span class="tok-type">Point</span> beijing = gf.createPoint(<span class="tok-kw">new</span> <span class="tok-type">Coordinate</span>(<span class="tok-num">116.4074</span>, <span class="tok-num">39.9042</span>));
+beijing.setSRID(<span class="tok-num">4326</span>);
+
+dsl.insertInto(SPATIAL_RECORD)
+   .set(SPATIAL_RECORD.ID, <span class="tok-num">1L</span>)
+   .set(SPATIAL_RECORD.GEOM, beijing)
+   .execute();
+
+<span class="tok-cm">// 2. 写入 4D 几何对象（XYZM —— 如遥感卫星观测点）</span>
+<span class="tok-type">Point</span> satelliteObs = gf.createPoint(<span class="tok-kw">new</span> <span class="tok-type">CoordinateXYZM</span>(<span class="tok-num">116.4</span>, <span class="tok-num">39.9</span>, <span class="tok-num">500000.0</span>, <span class="tok-num">1695888000.0</span>));
+satelliteObs.setSRID(<span class="tok-num">4326</span>);
+
+dsl.insertInto(SPATIAL_RECORD)
+   .set(SPATIAL_RECORD.ID, <span class="tok-num">2L</span>)
+   .set(SPATIAL_RECORD.GEOM, satelliteObs)
+   .execute();
+
+<span class="tok-cm">// 3. 读取并完整保留 Z 高程与 M 测量维度</span>
+<span class="tok-type">Geometry</span> result = dsl.select(SPATIAL_RECORD.GEOM)
+    .from(SPATIAL_RECORD)
+    .where(SPATIAL_RECORD.ID.eq(<span class="tok-num">2L</span>))
+    .fetchOne(SPATIAL_RECORD.GEOM);
+
+<span class="tok-type">Coordinate</span> coord = result.getCoordinate();
+System.out.println(<span class="tok-str">"Z: "</span> + coord.getZ() + <span class="tok-str">", M: "</span> + coord.getM());</code></pre>
+            </div>
+          </div>
+
+          <!-- Tab 4: Geography -->
+          <div class="tab-panel" data-panel="geog">
+            <p class="tab-intro" data-i18n-html="panels.geog.intro">
+              借助 <code>PostgisGeographyBinding</code>，球面空间函数直接以米为单位计算，无需在 SQL 中反复执行 <code>::geography</code> 强转：
+            </p>
+            <div class="code-block">
+              <div class="code-block-header">
+                <span class="code-filename">GeographyQueryExample.java</span>
+                <button type="button" class="code-copy-btn" data-copy-target="code-geog" data-i18n="common.copy">复制</button>
+              </div>
+              <pre><code id="code-geog"><span class="tok-cm">// 原生计算两点大地球面距离（单位：米）</span>
+<span class="tok-type">Double</span> distanceMeters = dsl.select(
+        DSL.field(<span class="tok-str">"ST_Distance({0}, {1})"</span>, <span class="tok-type">Double</span>.<span class="tok-kw">class</span>, A.GEOG, B.GEOG)
+    ).from(A).crossJoin(B)
+    .fetchOne(<span class="tok-num">0</span>, <span class="tok-type">Double</span>.<span class="tok-kw">class</span>);
+
+<span class="tok-cm">// 原生判断两点球面距离是否在 200 公里范围内</span>
+<span class="tok-type">Boolean</span> isNearby = dsl.select(
+        DSL.field(<span class="tok-str">"ST_DWithin({0}, {1}, 200000)"</span>, <span class="tok-type">Boolean</span>.<span class="tok-kw">class</span>, A.GEOG, B.GEOG)
+    ).from(A).crossJoin(B)
+    .fetchOne(<span class="tok-num">0</span>, <span class="tok-type">Boolean</span>.<span class="tok-kw">class</span>);</code></pre>
+            </div>
+          </div>
+
+          <!-- Tab 5: Standalone Codec -->
+          <div class="tab-panel" data-panel="codec">
+            <p class="tab-intro" data-i18n-html="panels.codec.intro">
+              在原生 JDBC、REST 控制器或消息队列消费者中，可以直接脱离 jOOQ 独立调用 <code>PostgisCodec</code>：
+            </p>
+            <div class="code-block">
+              <div class="code-block-header">
+                <span class="code-filename">StandaloneCodecExample.java</span>
+                <button type="button" class="code-copy-btn" data-copy-target="code-codec" data-i18n="common.copy">复制</button>
+              </div>
+              <pre><code id="code-codec"><span class="tok-cm">// 反序列化 PGobject、EWKB Hex、EWKT 或 byte[] 为 JTS Geometry</span>
+<span class="tok-type">Geometry</span> geom = <span class="tok-type">PostgisCodec</span>.from(databaseObject);
+
+<span class="tok-cm">// 编码为 PostGIS 大端 EWKB Hex（全维度支持，SRID 非零时自动内嵌）</span>
+<span class="tok-type">String</span> ewkbHex = <span class="tok-type">PostgisCodec</span>.toSpatialRepresentation(geom);
+
+<span class="tok-cm">// 对 EMPTY 几何显式声明目标维度（如写入 Z typmod 列）</span>
+<span class="tok-type">String</span> emptyZ = <span class="tok-type">PostgisCodec</span>.toSpatialRepresentation(
+    emptyPoint, <span class="tok-type">DimensionAnalyzer.CoordinateDimension</span>.XYZ
+); <span class="tok-cm">// "POINT Z EMPTY"</span></code></pre>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Compatibility Matrix -->
+    <section id="compatibility" class="section">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-kicker" data-i18n="compat.kicker">Compatibility Matrix</span>
+          <h2 class="section-title" data-i18n="compat.title">JDK 与 jOOQ 兼容性矩阵</h2>
+          <p class="section-desc" data-i18n="compat.desc">
+            工件采用 --release 8 编译（字节码 52.0，附带 JPMS Automatic-Module-Name），每次提交均在 GitHub Actions 中通过 5 路真实 PostGIS 16 集成测试矩阵验证。
+          </p>
+        </div>
+
+        <div class="table-card">
+          <div class="table-scroll">
+            <table class="compat-table">
+              <thead>
+                <tr>
+                  <th data-i18n="compat.colJdk">JDK 版本</th>
+                  <th data-i18n="compat.colJooq">适配 jOOQ 版本</th>
+                  <th data-i18n="compat.colStatus">支持情况</th>
+                  <th data-i18n="compat.colNotes">说明</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td class="jdk-cell">Java 8</td>
+                  <td><code>jOOQ 3.14.x</code></td>
+                  <td><span class="status-pill" data-i18n="compat.full">完美支持</span></td>
+                  <td data-i18n="compat.r1">jOOQ 3.14 是支持 Java 8 的最后一个开源版本系列。</td>
+                </tr>
+                <tr>
+                  <td class="jdk-cell">Java 11</td>
+                  <td><code>jOOQ 3.14.x</code>, <code>3.15.x</code></td>
+                  <td><span class="status-pill" data-i18n="compat.full">完美支持</span></td>
+                  <td data-i18n="compat.r2">同时支持 raw 构造与 genericBinding 协议。</td>
+                </tr>
+                <tr>
+                  <td class="jdk-cell">Java 17</td>
+                  <td><code>jOOQ 3.14</code> – <code>3.19</code></td>
+                  <td><span class="status-pill" data-i18n="compat.full">完美支持</span></td>
+                  <td data-i18n="compat.r3">jOOQ 自 3.16 起运行时基线提升至 Java 17+。</td>
+                </tr>
+                <tr>
+                  <td class="jdk-cell">Java 21+</td>
+                  <td><code>jOOQ 3.14</code> – <code>3.20+</code></td>
+                  <td><span class="status-pill" data-i18n="compat.full">完美支持</span></td>
+                  <td data-i18n-html="compat.r4">兼容虚拟线程（可配合 <code>SpatialWkbPool.clear()</code>）。jOOQ 3.20 自身需 Java 21。</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="callout warm" data-i18n-html="compat.pgjdbcNote">
+          <strong>代码生成驱动版本提示：</strong>在 jOOQ 3.14–3.19 上执行代码生成时，需保持 <code>pgjdbc ≤ 42.7.4</code>（<a href="https://github.com/jOOQ/jOOQ/issues/17873" target="_blank" rel="noopener noreferrer">jOOQ #17873</a>，该问题在 jOOQ 3.20.0 中修复）。本库的运行时读写行为不受 pgjdbc 版本影响。
+        </div>
+      </div>
+    </section>
+
+    <!-- Engineering Semantics -->
+    <section id="semantics" class="section section-alt">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-kicker" data-i18n="semantics.kicker">Engineering Rigor</span>
+          <h2 class="section-title" data-i18n="semantics.title">向 PostGIS 对齐的正确性与边界语义</h2>
+          <p class="section-desc" data-i18n="semantics.desc">
+            空间数据的复杂性往往藏在边界条件里。jooq-postgis 在维度判定、NaN 处理、SRID 校验与外来 WKB 解码上均遵循可预测的严格契约。
+          </p>
+        </div>
+
+        <div class="semantics-grid">
+          <div class="semantic-item">
+            <div class="semantic-head">
+              <span class="semantic-num">01</span>
+              <h3 data-i18n="semantics.s1.title">NaN 是合法坐标值，而非维度缺失信号</h3>
+            </div>
+            <p data-i18n-html="semantics.s1.desc">
+              <code>LINESTRING Z(0 0 NaN, 1 1 5)</code> 等包含局部 NaN 的几何可无损往返：同一几何内任一坐标携带非 NaN 值即判定该维度存在。
+            </p>
+          </div>
+
+          <div class="semantic-item">
+            <div class="semantic-head">
+              <span class="semantic-num">02</span>
+              <h3 data-i18n="semantics.s2.title">类型化 JTS 序列优先</h3>
+            </div>
+            <p data-i18n-html="semantics.s2.desc">
+              通过 <code>CoordinateXYM</code> / <code>CoordinateXYZM</code> 或带 measure 的 packed 序列构建的几何，即使 M 值全为 NaN 仍保留其声明维度。
+            </p>
+          </div>
+
+          <div class="semantic-item">
+            <div class="semantic-head">
+              <span class="semantic-num">03</span>
+              <h3 data-i18n="semantics.s3.title">集合维度与 SRID 严格校验</h3>
+            </div>
+            <p data-i18n-html="semantics.s3.desc">
+              混合维度集合或非空子元素声明冲突的非零 SRID 时，均抛出 <code>IllegalArgumentException</code> 主动拒绝，避免静默丢失坐标语义。
+            </p>
+          </div>
+
+          <div class="semantic-item">
+            <div class="semantic-head">
+              <span class="semantic-num">04</span>
+              <h3 data-i18n="semantics.s4.title">外来 WKB 按叶子标志精准解码</h3>
+            </div>
+            <p data-i18n-html="semantics.s4.desc">
+              针对部分 ISO WKB 写出器在集合头少写维度标志的情况，<code>fromWkb</code> 会对叶子几何的 Z/M 标志建档，防止 <code>POINT M</code> 被静默误读为 Z。
+            </p>
+          </div>
+
+          <div class="semantic-item">
+            <div class="semantic-head">
+              <span class="semantic-num">05</span>
+              <h3 data-i18n="semantics.s5.title">EMPTY 几何与显式维度重载</h3>
+            </div>
+            <p data-i18n-html="semantics.s5.desc">
+              JTS 空几何默认按 2D 序列化；若需写入带 Z/M/ZM 约束的 typmod 列，可调用 <code>toSpatialRepresentation(geom, CoordinateDimension)</code> 显式声明维度。
+            </p>
+          </div>
+
+          <div class="semantic-item">
+            <div class="semantic-head">
+              <span class="semantic-num">06</span>
+              <h3 data-i18n="semantics.s6.title">聚焦 OGC 简单几何与 PostgreSQL 方言</h3>
+            </div>
+            <p data-i18n="semantics.s6.desc">
+              完整覆盖 Point、LineString、Polygon、Multi* 与 GeometryCollection（WKB 类型 1–7）；对于 JTS 无法表示的曲线/曲面列，可在 codegen 中按列名排除。
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-inner">
+        <div class="footer-left">
+          <div class="footer-brand">
+            <img src="favicon.svg" alt="" width="22" height="22" style="border-radius: 6px;" />
+            <span>jooq-postgis</span>
+          </div>
+          <p class="footer-note" data-i18n="footer.note">
+            基于 Apache License 2.0 开源 · 为 PostgreSQL / PostGIS 与 JTS 工程实践而建
+          </p>
+        </div>
+
+        <div class="footer-links">
+          <a href="https://github.com/upowerman/jooq-postgis" target="_blank" rel="noopener noreferrer">GitHub</a>
+          <a href="https://central.sonatype.com/artifact/top.yunitytech.maven/jooq-postgis" target="_blank" rel="noopener noreferrer">Maven Central</a>
+          <a href="https://github.com/upowerman/jooq-postgis/blob/main/CHANGELOG.md" target="_blank" rel="noopener noreferrer">Changelog</a>
+          <a href="https://github.com/upowerman/jooq-postgis/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">Apache 2.0</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Hidden plain XML snippet for Hero quick copy -->
+  <template id="maven-snippet-inline"><dependency>
+    <groupId>top.yunitytech.maven</groupId>
+    <artifactId>jooq-postgis</artifactId>
+    <version>1.0.11</version>
+</dependency></template>
+
+  <script src="app.js"></script>
+</body>
+</html>
