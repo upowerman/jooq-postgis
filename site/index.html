@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>jooq-postgis — 轻量、生产级的 jOOQ PostGIS 空间类型绑定</title>
   <meta name="description" content="轻量、生产级的 PostgreSQL / PostGIS 空间类型 jOOQ Binding，零 GeoTools 依赖，直接映射 JTS Geometry，完整支持 2D/3D/3DM/4D 与 geometry/geography 独立语义。" />
   <meta property="og:title" content="jooq-postgis — Lightweight jOOQ PostGIS Spatial Bindings" />
@@ -485,27 +485,27 @@ System.out.println(<span class="tok-str">"Z: "</span> + coord.getZ() + <span cla
               <tbody>
                 <tr>
                   <td class="jdk-cell">Java 8</td>
-                  <td><code>jOOQ 3.14.x</code></td>
-                  <td><span class="status-pill" data-i18n="compat.full">完美支持</span></td>
-                  <td data-i18n="compat.r1">jOOQ 3.14 是支持 Java 8 的最后一个开源版本系列。</td>
+                  <td class="jooq-cell"><span class="mobile-label" data-i18n="compat.colJooq">适配 jOOQ 版本</span><span><code>jOOQ 3.14.x</code></span></td>
+                  <td class="status-cell"><span class="status-pill" data-i18n="compat.full">完美支持</span></td>
+                  <td class="notes-cell" data-i18n="compat.r1">jOOQ 3.14 是支持 Java 8 的最后一个开源版本系列。</td>
                 </tr>
                 <tr>
                   <td class="jdk-cell">Java 11</td>
-                  <td><code>jOOQ 3.14.x</code>, <code>3.15.x</code></td>
-                  <td><span class="status-pill" data-i18n="compat.full">完美支持</span></td>
-                  <td data-i18n="compat.r2">同时支持 raw 构造与 genericBinding 协议。</td>
+                  <td class="jooq-cell"><span class="mobile-label" data-i18n="compat.colJooq">适配 jOOQ 版本</span><span><code>jOOQ 3.14.x</code>, <code>3.15.x</code></span></td>
+                  <td class="status-cell"><span class="status-pill" data-i18n="compat.full">完美支持</span></td>
+                  <td class="notes-cell" data-i18n="compat.r2">同时支持 raw 构造与 genericBinding 协议。</td>
                 </tr>
                 <tr>
                   <td class="jdk-cell">Java 17</td>
-                  <td><code>jOOQ 3.14</code> – <code>3.19</code></td>
-                  <td><span class="status-pill" data-i18n="compat.full">完美支持</span></td>
-                  <td data-i18n="compat.r3">jOOQ 自 3.16 起运行时基线提升至 Java 17+。</td>
+                  <td class="jooq-cell"><span class="mobile-label" data-i18n="compat.colJooq">适配 jOOQ 版本</span><span><code>jOOQ 3.14</code> – <code>3.19</code></span></td>
+                  <td class="status-cell"><span class="status-pill" data-i18n="compat.full">完美支持</span></td>
+                  <td class="notes-cell" data-i18n="compat.r3">jOOQ 自 3.16 起运行时基线提升至 Java 17+。</td>
                 </tr>
                 <tr>
                   <td class="jdk-cell">Java 21+</td>
-                  <td><code>jOOQ 3.14</code> – <code>3.20+</code></td>
-                  <td><span class="status-pill" data-i18n="compat.full">完美支持</span></td>
-                  <td data-i18n-html="compat.r4">兼容虚拟线程（可配合 <code>SpatialWkbPool.clear()</code>）。jOOQ 3.20 自身需 Java 21。</td>
+                  <td class="jooq-cell"><span class="mobile-label" data-i18n="compat.colJooq">适配 jOOQ 版本</span><span><code>jOOQ 3.14</code> – <code>3.20+</code></span></td>
+                  <td class="status-cell"><span class="status-pill" data-i18n="compat.full">完美支持</span></td>
+                  <td class="notes-cell" data-i18n-html="compat.r4">兼容虚拟线程（可配合 <code>SpatialWkbPool.clear()</code>）。jOOQ 3.20 自身需 Java 21。</td>
                 </tr>
               </tbody>
             </table>
